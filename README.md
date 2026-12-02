@@ -23,7 +23,7 @@ Intended stages: SOURCE → COVERAGE → EVIDENCE → ARTIFACTS → IDENTITY →
 - `reconstruct_summary`: join evidence as `"- {statement}"` bullets
 - `build_package` / `validate_package`: source present, coverage id match, evidence refs, reconstruction cites evidence, `routing_not_execution` (a real check: the routing signal must be a plain label or absent, and the package and its typed handoff must agree; it is data-shape validation, not an authorization)
 
-90% of substance: frozen dataclasses in `src/tie/models/core.py`. Identity/relationship/handoff/provenance packages mostly re-export.
+90% of substance: frozen dataclasses in `src/tie/models/core.py`. The identity, relationship, handoff, provenance and artifacts re-export packages were removed on 2026-12-01 (nothing imported them; kept in Graveyard); import those classes from `tie.models`.
 
 Enums: `EpistemicStatus{EXPLICIT,INFERRED,UNKNOWN,CONFLICTED}`, `OriginKind{HUMAN,AI,HUMAN_ACCEPTED_AI,UNKNOWN}`, `CoverageStatus`, `BuildClassification`.
 

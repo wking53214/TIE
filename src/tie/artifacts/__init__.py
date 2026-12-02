@@ -1,1 +1,0 @@
-"""TIE artifacts subsystem."""
