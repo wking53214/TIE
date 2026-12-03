@@ -11,7 +11,8 @@ Five user-supplied TIE forensic summaries reconciled as one corpus.
 - Tests: RECONSTRUCTED TESTS FROM RECOVERED INVARIANTS
 - JSON schema: RECONSTRUCTED / IMPLEMENTATION BASELINE
 - Historical source code: NOT RECOVERED
-- Historical exact package contract: NOT RECOVERED
+- Historical exact package contract: NOT RECOVERED (information contract and EvidenceRecord field names recovered as prompt text, see `prompts/README.md`)
+- Historical production prompt: candidate v1.0 text RECOVERED FROM CHAT HISTORY (`prompts/recovered/`)
 - Historical exact test results: NOT RECOVERED
 
 ## Actual execution
