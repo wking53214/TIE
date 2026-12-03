@@ -19,8 +19,8 @@
 ## Not recovered exactly
 
 - original complete repository
-- exact TIE_PACKAGE schema
-- exact EvidenceRecord historical source schema
+- exact TIE_PACKAGE schema (information contract only recovered, see `prompts/README.md`)
+- exact EvidenceRecord historical source schema (field names only recovered, see `prompts/README.md`)
 - exact persistence/runtime architecture
 - exact relationship vocabulary
 - exact test suite and historical results

@@ -41,7 +41,8 @@ JSON schema: RECONSTRUCTED / IMPLEMENTATION BASELINE
 Tests: RECONSTRUCTED FROM RECOVERED INVARIANTS
 Historical original TIE source: NOT RECOVERED
 Historical exact TIE_PACKAGE schema: NOT RECOVERED
-Historical exact EvidenceRecord schema: NOT RECOVERED
+Historical exact EvidenceRecord schema: NOT RECOVERED (field names recovered 2026-12-03, prompts/recovered/)
+Historical production prompt: candidate v1.0 text recovered 2026-12-03 (prompts/recovered/)
 Historical test results: NOT RECOVERED
 
 CREATED REPOSITORY
