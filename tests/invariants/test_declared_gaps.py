@@ -90,7 +90,7 @@ def test_the_gaps_reach_the_handoff_and_validation():
         epistemic_status=EpistemicStatus.EXPLICIT, segment_id=cov.segments[1].segment_id,
     )
     pkg = build_package(package_id="p", source=src, coverage=cov, evidence=(ev,))
-    assert pkg.validation.valid  # partial coverage is honest as long as it is said
+    assert pkg.validation.errors == ("explicit_evidence_in_cited_segment",)  # partial coverage is honest as long as it is said
     said = pkg.typed_handoff.known_uncertainty
     assert "1 of 3 source segments not inspected" in said
     assert "1 of 3 source segments missing from the source" in said

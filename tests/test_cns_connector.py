@@ -45,7 +45,7 @@ def make_package(**overrides) -> TIEPackage:
     source = create_source("src-1", TRANSCRIPT, title="Standup", provenance=provenance)
     coverage = segment_source(source, max_chars=30, not_inspected=[(60, 70)])
     first = evidence_from_statement(
-        source, evidence_id="ev-1", statement="Ana says the ship date is Friday.",
+        source, evidence_id="ev-1", statement="We ship on Friday.",
         epistemic_status=EpistemicStatus.EXPLICIT, segment_id=coverage.segments[0].segment_id)
     second = evidence_from_statement(
         source, evidence_id="ev-2", statement="Bo thinks the date may slip.",
