@@ -7,7 +7,13 @@ contain it.
 
 import pytest
 
-from tie import EpistemicStatus, create_source, evidence_from_statement
+from tie import (
+    EpistemicStatus,
+    build_package,
+    create_source,
+    evidence_from_statement,
+    segment_source,
+)
 
 TEXT = "Ana: We ship on Friday.\nBo: I think the date may slip."
 
@@ -39,3 +45,44 @@ def test_other_statuses_are_not_held_to_verbatim_text(status):
     record = evidence_from_statement(source, evidence_id="e", statement="Ana says the ship date is Friday.",
                                      epistemic_status=status)
     assert record.epistemic_status is status
+
+
+def _package(statement, segment, status=EpistemicStatus.EXPLICIT):
+    source = create_source("s", TEXT)
+    coverage = segment_source(source, max_chars=24)  # segment 0 is Ana's line, segment 1 is Bo's
+    segment_id = None if segment is None else coverage.segments[segment].segment_id
+    record = evidence_from_statement(source, evidence_id="e", statement=statement,
+                                     epistemic_status=status, segment_id=segment_id)
+    return build_package(package_id="p", source=source, coverage=coverage, evidence=(record,))
+
+
+def test_explicit_statement_in_its_cited_segment_validates():
+    pkg = _package("we ship on friday.", 0)
+    assert pkg.validation.checks["explicit_evidence_in_cited_segment"] is True
+    assert pkg.validation.valid
+
+
+def test_explicit_statement_citing_a_segment_that_does_not_contain_it_does_not_validate():
+    pkg = _package("We ship on Friday.", 1)  # in the source, but not in segment 1
+    assert pkg.validation.checks["explicit_evidence_in_cited_segment"] is False
+    assert "explicit_evidence_in_cited_segment" in pkg.validation.errors
+    assert not pkg.validation.valid
+
+
+def test_explicit_statement_citing_a_segment_the_coverage_lacks_does_not_validate():
+    source = create_source("s", TEXT)
+    coverage = segment_source(source, max_chars=24)
+    record = evidence_from_statement(source, evidence_id="e", statement="We ship on Friday.",
+                                     epistemic_status=EpistemicStatus.EXPLICIT, segment_id="s:seg:0099")
+    pkg = build_package(package_id="p", source=source, coverage=coverage, evidence=(record,))
+    assert "explicit_evidence_in_cited_segment" in pkg.validation.errors
+
+
+def test_explicit_statement_citing_no_segment_is_checked_against_the_whole_source():
+    assert _package("We ship on Friday. Bo: I think", None).validation.valid
+
+
+def test_inferred_statement_citing_any_segment_still_validates():
+    pkg = _package("Ana says the ship date is Friday.", 1, EpistemicStatus.INFERRED)
+    assert pkg.validation.checks["explicit_evidence_in_cited_segment"] is True
+    assert pkg.validation.valid

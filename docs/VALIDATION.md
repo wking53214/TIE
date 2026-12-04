@@ -4,6 +4,7 @@
 
 - The source is present, and coverage refers to the same source.
 - Every evidence record refers to that same source.
+- An `EXPLICIT` evidence record's statement occurs, ignoring case and whitespace, in the text it cites: its segment's span of the source, or the whole source when it names no segment. A record citing a segment the coverage does not have fails (`explicit_evidence_in_cited_segment`, DR-G9-020).
 - A reconstruction cites evidence IDs.
 - A claim that coverage is complete is honest (it needs segments to back it).
 - A source with no inspected segments fails validation.

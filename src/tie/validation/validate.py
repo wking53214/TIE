@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import re
 
-from tie.models import CoverageStatus, TIEPackage, ValidationResult
+from tie.evidence.extract import statement_occurs_in
+from tie.models import CoverageStatus, EpistemicStatus, TIEPackage, ValidationResult
 
 
 def coverage_gaps(coverage) -> tuple[str, ...]:
@@ -52,6 +53,26 @@ def routing_is_data_only(pkg: TIEPackage) -> bool:
     return all(s is None or (isinstance(s, str) and ROUTING_LABEL.fullmatch(s) is not None) for s in signals)
 
 
+def explicit_evidence_in_cited_segment(pkg: TIEPackage) -> bool:
+    """True when every EXPLICIT evidence record's statement occurs, ignoring case and whitespace, in the text it
+    cites: its segment's span of the source, or the whole source when it names no segment. A record citing a segment
+    the coverage does not have cannot be checked, so it fails (DR-G9-020)."""
+    content = pkg.source.content or ""
+    segments = {s.segment_id: s for s in pkg.coverage.segments}
+    for e in pkg.evidence:
+        if e.epistemic_status is not EpistemicStatus.EXPLICIT:
+            continue
+        if e.segment_id is None:
+            text = content
+        elif e.segment_id in segments:
+            text = content[segments[e.segment_id].start_char:segments[e.segment_id].end_char]
+        else:
+            return False
+        if not statement_occurs_in(e.statement, text):
+            return False
+    return True
+
+
 def validate_package(pkg: TIEPackage) -> ValidationResult:
     checks: dict[str, bool] = {}
     errors: list[str] = []
@@ -60,6 +81,8 @@ def validate_package(pkg: TIEPackage) -> ValidationResult:
     checks["source_present"] = bool(pkg.source.content is not None)
     checks["coverage_source_matches"] = pkg.coverage.source_id == pkg.source.source_id
     checks["evidence_have_source_refs"] = all(e.source_ref.source_id == pkg.source.source_id for e in pkg.evidence)
+    # EXPLICIT means the cited text states it; evidence_from_statement can only check the whole source.
+    checks["explicit_evidence_in_cited_segment"] = explicit_evidence_in_cited_segment(pkg)
     checks["reconstruction_is_derived"] = pkg.reconstruction is None or pkg.reconstruction.evidence_ids
     checks["routing_not_execution"] = routing_is_data_only(pkg)
     checks["coverage_complete_claim_is_honest"] = not pkg.coverage.complete or bool(pkg.coverage.segments)
