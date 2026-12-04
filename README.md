@@ -64,7 +64,7 @@ Results depend on the sibling repository versions. A run on other commits may di
 
 ## 5. Core Invariants & Guarantees
 
-Validation can fail a package. Empty statement → `ValueError`. `routing_not_execution` fails for a routing signal that is not a plain label or for a package and handoff that disagree about it. Segment checksums exist. No durable ledger (see the HERALD intake section for the replay ledger).
+Validation can fail a package. Empty statement → `ValueError`. An `EXPLICIT` statement that does not occur in the source text (ignoring case and whitespace) → `ValueError` (DR-G9-020). `routing_not_execution` fails for a routing signal that is not a plain label or for a package and handoff that disagree about it. Segment checksums exist. No durable ledger (see the HERALD intake section for the replay ledger).
 
 ## 6. Inputs, Outputs & Type Contracts
 
