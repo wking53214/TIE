@@ -59,17 +59,17 @@ import importlib
 import math
 from collections.abc import Mapping
 from types import ModuleType
-from typing import Any, Optional
+from typing import Any
 
 from tie.models import SourceRecord, TIEPackage, TypedHandoff
 
 __all__ = [
-    "CnsNotInstalled",
     "GATE_NAME",
     "HANDOFF_SUBJECT",
-    "HeraldIntake",
     "INTAKE_SUBJECT",
     "PACKAGE_SUBJECT",
+    "CnsNotInstalled",
+    "HeraldIntake",
     "TieIntakeGate",
     "binds",
     "cns_available",
@@ -193,7 +193,7 @@ def handoff_digest(handoff: TypedHandoff) -> str:
     return _cns_gate().subject_digest(content)
 
 
-def binds(result: object, obj: object, *, subject: Optional[str] = None) -> bool:
+def binds(result: object, obj: object, *, subject: str | None = None) -> bool:
     """Whether ``result`` is a CNS verdict issued against exactly ``obj``.
 
     ``obj`` is a ``TIEPackage`` (default subject ``PACKAGE_SUBJECT``) or a
@@ -221,7 +221,7 @@ class HeraldIntake:
     export: Mapping[str, Any]
 
 
-def intake_content(source: SourceRecord, evidence: Optional[list] = None) -> dict:
+def intake_content(source: SourceRecord, evidence: list | None = None) -> dict:
     """The content a verdict on an intake is bound to.
 
     ``evidence`` is the list of records ``evidence_from_herald_export`` returned, or None for a refused intake. The
@@ -237,7 +237,7 @@ def intake_content(source: SourceRecord, evidence: Optional[list] = None) -> dic
     return content
 
 
-def intake_digest(source: SourceRecord, evidence: Optional[list] = None) -> str:
+def intake_digest(source: SourceRecord, evidence: list | None = None) -> str:
     """The digest a verdict bound to this intake carries, with ``INTAKE_SUBJECT``."""
     return _cns_gate().subject_digest(intake_content(source, evidence))
 

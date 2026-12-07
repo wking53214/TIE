@@ -16,14 +16,19 @@ from tie.evidence.herald_intake import evidence_from_herald_export
 from tie.source.loader import create_source
 
 if os.environ.get("TIE_REQUIRE_CNS") == "1":  # CI: a missing cns is a failure, not a skip
-    import cns.gate as gate
+    from cns import gate
 else:
     gate = pytest.importorskip("cns.gate")
 
-from tie.cns_connector import (  # noqa: E402
-    GATE_NAME, INTAKE_SUBJECT, HeraldIntake, TieIntakeGate, intake_content, intake_digest,
+from tie.cns_connector import (
+    GATE_NAME,
+    INTAKE_SUBJECT,
+    HeraldIntake,
+    TieIntakeGate,
+    intake_content,
+    intake_digest,
 )
-from tie.evidence.herald_intake import export_key_id  # noqa: E402
+from tie.evidence.herald_intake import export_key_id
 
 FIXTURE = json.loads((Path(__file__).resolve().parent / "fixtures" / "herald_export.json").read_text())
 TEXT, EXPORT = FIXTURE["text"], FIXTURE["export"]
