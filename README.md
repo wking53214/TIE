@@ -168,9 +168,9 @@ pip install -e ".[test,cns]"      # adds the optional CNS connector, pinned to C
 python -m pytest tests -q -rs
 ```
 
-`jsonschema` is what the schema conformance tests need; CNS is what the connector and intake gate tests need. Without them those tests skip (`TIE_REQUIRE_CNS=1` makes a missing CNS a failure). Checked 2026-12-09 at `a01368d`, Python 3.13: `.[test]` gives 281 passed and 2 skipped; `.[test,cns]` with `TIE_REQUIRE_CNS=1` gives 414 passed.
+`jsonschema` is what the schema conformance tests need; CNS is what the connector and intake gate tests need. Without them those tests skip (`TIE_REQUIRE_CNS=1` makes a missing CNS a failure). Checked 2026-12-09 at `2e7a297` (`tests/` and `src/` are unchanged since; later commits touch only `README.md` and `BUILD_STATUS.md`), Python 3.13: `.[test]` gives 281 passed and 2 skipped; `.[test,cns]` with `TIE_REQUIRE_CNS=1` gives 414 passed.
 
-Quick start, building a package from text (run in the same environment; the statement is checked against the source text, so a statement that is not in it raises `ValueError`):
+Quick start, building a package from text (run in the same environment; an `EXPLICIT` statement is checked against the source text, so one that is not in it raises `ValueError`; other statuses are not checked):
 
 ```python
 from tie import (EpistemicStatus, OriginKind, Provenance, build_package, create_source,
