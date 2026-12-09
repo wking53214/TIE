@@ -2,6 +2,8 @@
 
 Reconstructed **transcript → evidence-preserving package** baseline. Principle: **PRESERVE BEFORE INTERPRET.** Not the historical TIE; `BUILD_STATUS.md` classifies structure as RECONSTRUCTED.
 
+Contents: [1 Role](#1-pipeline-position--role), [2 Scope](#2-full-system-scope--architectural-depth), [3 Non-goals](#3-what-it-does-not-do--non-goals), [4 Status, tests, spine check](#4-brutally-honest-current-status--gaps), [5 Invariants](#5-core-invariants--guarantees), [6 Types](#6-inputs-outputs--type-contracts), [7 Topology](#7-stack-integration-topology), [Evidence spine](#role-in-the-evidence-spine), [Install, example, docs map](#install-quick-start-and-documentation-map), [8 CNS connection](#8-optional-cns-connection).
+
 ## 1. Pipeline Position & Role
 
 **Where this fits.** TIE is part of ≡TACK, the whole library. It is the second of five repositories in the evidence spine, the path a document takes: HERALD, TIE, Conservation_Kernel, Governance_Gateway, CCC. In this README, "spine" always means that five-repository path, never the whole system. TIE turns HERALD's checked claims into preserved evidence for the next hop. TIE itself sends nothing on: the hand-off to the next repository is a step the caller writes. It does not decide what is true.
@@ -9,6 +11,8 @@ Reconstructed **transcript → evidence-preserving package** baseline. Principle
 **SPECIALIZED INLET.** Conceptual Gem-layer 1 / source package for GEMS. Optional `tie_governance_adapter.py` in observe-perceive. Handoff is data, **not execution**.
 
 Second hop of the evidence spine (see "Role in the evidence spine" below): it takes HERALD's signed claim export in as evidence records, and refuses an export that does not verify or that was read from different text.
+
+Role at a glance. **Depends on:** `cryptography>=42` at runtime (`pyproject.toml`); CNS is optional and pinned by the `cns` extra. **Depended on by:** declared, not checked here: CNS's spine script uses TIE's intake (section 8), and GEMS names a TIE adapter (section 4, neighbour not read). **How verified:** this repository's own tests and CI only; no test here runs a neighbour repository.
 
 ## 2. Full System Scope & Architectural Depth
 
@@ -151,6 +155,46 @@ CNS spine script (chains/evidence_spine.py) ─▶ imports tie.evidence.herald_i
 - CNS is not on this path. HERALD signs and addresses the export; TIE checks the signature, audience, age, source text and structure itself, with `trusted_keys` and the ledger supplied by the caller. CNS does not sign, address or rewrite HERALD exports and has no receiver concept; it binds verdicts at later hops. `tests/test_cns_independence.py` pins that TIE intake needs no CNS.
 - Replay protection is the caller's job, in this order: (1) verify and accept the export with `evidence_from_herald_export` and/or `signoffs_from_herald_export`; (2) hold the records; (3) call `record_handoff_once(export, ledger)` once; (4) pass the records on only after that call succeeds. Intake never claims anything itself. Two hazards are documented and tested: `record_handoff_once` verifies nothing unless you pass `trusted_keys` (then it checks signature, audience and age first, so a forged export cannot spend a real ID; without it, call it only with an export already accepted); and the claim is at-most-once, so a failure after it cannot be retried with the same ledger (a deployment wanting retry must keep its own record of work in progress and ask the producer for a fresh export, because a fresh export has a new handoff ID). Decided: TIE offers no release operation. A release would let a caller's mistake reopen replay for an export that was really used, and would move TIE toward holding state. Verification inside the claim is available by passing `trusted_keys` to `record_handoff_once`.
 - No persistence, no key handling, no transport. The replay ledger that ships (`SeenHandoffs`) is in memory only: empty after a restart and invisible to other processes. A deployment that needs replay protection to survive a restart or span processes must supply its own `HandoffLedger` (one atomic `claim_once`).
+
+## Install, quick start and documentation map
+
+Install from a clone (Python 3.11 or later):
+
+```
+git clone https://github.com/wking53214/TIE
+cd TIE
+pip install -e ".[test]"          # cryptography, pytest and jsonschema
+pip install -e ".[test,cns]"      # adds the optional CNS connector, pinned to CNS v4.4.0
+python -m pytest tests -q -rs
+```
+
+`jsonschema` is what the schema conformance tests need; CNS is what the connector and intake gate tests need. Without them those tests skip (`TIE_REQUIRE_CNS=1` makes a missing CNS a failure). Checked 2026-12-09 at `a01368d`, Python 3.13: `.[test]` gives 281 passed and 2 skipped; `.[test,cns]` with `TIE_REQUIRE_CNS=1` gives 414 passed.
+
+Quick start, building a package from text (run in the same environment; the statement is checked against the source text, so a statement that is not in it raises `ValueError`):
+
+```python
+from tie import (EpistemicStatus, OriginKind, Provenance, build_package, create_source,
+                 evidence_from_statement, reconstruct_summary, segment_source)
+
+text = "The team agreed to ship on Friday."
+source = create_source("src-1", text, provenance=Provenance(origin=OriginKind.HUMAN))
+coverage = segment_source(source, max_chars=100)
+evidence = evidence_from_statement(
+    source,
+    evidence_id="ev-1",
+    statement="The team agreed to ship on Friday.",
+    epistemic_status=EpistemicStatus.EXPLICIT,
+    segment_id=coverage.segments[0].segment_id,
+)
+reconstruction = reconstruct_summary(reconstruction_id="r-1", evidence=(evidence,), provenance=source.provenance)
+package = build_package(package_id="pkg-1", source=source, coverage=coverage,
+                        evidence=(evidence,), reconstruction=reconstruction, routing_signal="knowledge-review")
+print(package.validation.valid, package.typed_handoff.routing_signal)  # True knowledge-review
+```
+
+This is the shape `tests/integration/test_pipeline.py` runs. Taking in a signed HERALD export needs the caller's trusted keys and is not shown here; `tests/unit/test_herald_span_check.py` and the fixtures in `tests/fixtures/` show it.
+
+Documentation map: `docs/` (architecture, data model, validation, typed handoff, coverage, compatibility, recovery status), `recovery/` (what was recovered from the five summaries and what conflicts), `prompts/` (recovered prompt texts; no code is built from them), `schemas/` (the reconstructed package schema; the historical schema was not recovered), `BUILD_STATUS.md` (what is reconstructed and the latest measured counts).
 
 ## 8. Optional CNS Connection
 

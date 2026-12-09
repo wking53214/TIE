@@ -17,14 +17,15 @@ Five user-supplied TIE forensic summaries reconciled as one corpus.
 
 ## Actual execution
 
-Measured 2026-11-16 at commit `db1cc5b` (branch `claude/intake-identity-and-build-pin`), Python 3.13.18, `python -m pytest -q -rs`:
+Measured 2026-12-09 at commit `a01368d` (branch `claude/circuit-validation-benchmark-8nelby`), Python 3.13.18, `python -m pytest tests -q`:
 
-- CNS 4.1.0 importable, `jsonschema` not installed: 381 passed, 1 skipped (the schema conformance tests).
-- `jsonschema` installed, no CNS: 266 passed, 1 skipped (the CNS connector tests).
-- Neither installed: 260 passed, 2 skipped.
-- The CI matrix (3.11, 3.12, 3.13, with and without CNS) runs the same suites; each commit's result is on its Actions page. No single local environment here has both CNS and `jsonschema`, so no one local run executes every test.
-- The `cns` extra in `pyproject.toml` pins CNS v4.4.0 (it was v4.3.0 until 2026-12-02, and v4.2.0 until 2026-11-29). The local runs above used 4.1.0; against v4.2.0 on 2026-11-27 (Python 3.11, `TIE_REQUIRE_CNS=1`): 391 passed.
+- CNS 4.4.0 importable, `jsonschema` not installed: 408 passed, 1 skipped (the schema conformance tests).
+- `jsonschema` installed, no CNS: 281 passed, 2 skipped (the CNS connector and intake gate tests).
+- Neither installed: 275 passed, 3 skipped.
+- Both installed, with `TIE_REQUIRE_CNS=1`: 414 passed, none skipped.
+- The CI matrix (3.11, 3.12, 3.13, with and without CNS) runs the same suites; each commit's result is on its Actions page. These counts grow as tests are added, so they are true at that commit only.
+- The `cns` extra in `pyproject.toml` pins CNS v4.4.0 (it was v4.3.0 until 2026-12-02, and v4.2.0 until 2026-11-29). The runs above used 4.4.0, the current pin.
 
-Static checks at the same commit (pinned ruff 0.16.9 and mypy 2.3.1): ruff 79 findings and mypy 7 findings, all recorded in `tools/lint_baseline.json`. CI fails on any finding above that baseline; it does not fix or hide the existing ones.
+Static checks at the same commit (pinned ruff 0.16.9 and mypy 2.3.1): ruff 68 findings and mypy 7 findings, all recorded in `tools/lint_baseline.json`; `python tools/lint_baseline.py check ruff` and `check mypy` both report nothing above the baseline (one ruff baseline entry, RUF100 in `tests/test_schema_conformance.py`, can be tightened). CI fails on any finding above that baseline; it does not fix or hide the existing ones.
 
 These are measurements of this reconstructed implementation. They are not historical TIE test results. An earlier run recorded 9 tests. The historical TIE source code remains NOT RECOVERED.
