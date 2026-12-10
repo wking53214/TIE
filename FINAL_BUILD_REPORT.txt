@@ -57,7 +57,7 @@ src/tie/reconstruction/reconstruct.py
 src/tie/validation/validate.py
 src/tie/package/builder.py
 
-RE-EXPORT STUBS (no logic of their own): src/tie/artifacts/model.py, src/tie/identity/model.py, src/tie/relationships/model.py, src/tie/provenance/__init__.py, src/tie/handoff/__init__.py
+RE-EXPORT STUBS (no logic of their own): src/tie/artifacts/model.py, src/tie/identity/model.py, src/tie/relationships/model.py, src/tie/provenance/__init__.py, src/tie/handoff/__init__.py (removed in `da5d790`, 2026-12-02; import those classes from `tie.models`)
 
 DOCUMENTATION / FORENSICS
 README.md
