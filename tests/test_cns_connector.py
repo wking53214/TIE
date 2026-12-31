@@ -1,8 +1,9 @@
 """Binding TIE outputs to CNS verdicts: the content, its digest, and ``binds``.
 
 These skip where ``cns`` is not installed. CI installs the extra and sets
-TIE_REQUIRE_CNS=1, so there they cannot skip. The connector is binding only:
-nothing here judges a package.
+TIE_REQUIRE_CNS=1, so there they cannot skip. For packages and handoffs the
+connector is binding only: nothing here judges a package. The one gate TIE ships,
+for HERALD intake, is covered in ``test_cns_intake_gate.py``.
 """
 import dataclasses
 import json
