@@ -197,7 +197,7 @@ print(package.validation.valid, package.typed_handoff.routing_signal)  # True kn
 
 This is the shape `tests/integration/test_pipeline.py` runs. Taking in a signed HERALD export needs the caller's trusted keys and is not shown here; `tests/unit/test_herald_span_check.py` and the fixtures in `tests/fixtures/` show it.
 
-Documentation map: `docs/` (architecture, data model, validation, typed handoff, coverage, compatibility, recovery status), `recovery/` (what was recovered from the five summaries and what conflicts), `prompts/` (recovered prompt texts; no code is built from them), `schemas/` (the reconstructed package schema; the historical schema was not recovered), `BUILD_STATUS.md` (what is reconstructed and the latest measured counts).
+Documentation map: `docs/` (architecture, data model, validation, typed handoff, coverage, compatibility, recovery status), `recovery/` (what was recovered from the five summaries and what conflicts), `prompts/` (recovered prompt texts; no code is built from them), `schemas/` (the reconstructed package schema; the historical schema was not recovered), `BUILD_STATUS.md` (what is reconstructed and the latest measured counts), [`STACK.md`](STACK.md) (stack role), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) (what a consumer can rely on) and [`docs/TRANSCRIPT_EXTRACTION_GEM.md`](docs/TRANSCRIPT_EXTRACTION_GEM.md) (extraction Gem reference).
 
 ## 8. Optional CNS Connection
 
